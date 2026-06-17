@@ -5,12 +5,10 @@ import { CalendarPage } from "./CalendarPage";
 
 export default async function AppHome({ searchParams }: { searchParams: { branch?: string } }) {
   const user = await requireRole(["ACCOUNT_MANAGER", "ADMIN"]);
-  // For ACCOUNT_MANAGER: only their own branch. For ADMIN: all branches.
-  const branches = user.role === "ADMIN"
-    ? await prisma.branch.findMany({ orderBy: { name: "asc" } })
-    : user.branchId
-      ? await prisma.branch.findMany({ where: { id: user.branchId } })
-      : [];
+  // All account managers (and admins) can book at any branch. The user's `branchId`
+  // field is informational/legacy (still required on the user record for display),
+  // but does NOT restrict which branches they may book.
+  const branches = await prisma.branch.findMany({ orderBy: { name: "asc" } });
 
   const activeId = searchParams.branch ?? user.branchId ?? branches[0]?.id ?? "";
   return (

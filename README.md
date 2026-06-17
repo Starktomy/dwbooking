@@ -114,8 +114,8 @@ TZ="Asia/Shanghai"   # required for correct date display
 |---|---|---|---|
 | View own appointments | ✓ | ✓ | ✓ |
 | View all appointments | ✓ | ✓ (own branch by default, all via filter) | ✗ |
-| Create own appointment | ✓ | ✗ | ✓ |
-| Edit own appointment | ✓ | ✗ | ✓ |
+| Create own appointment | ✓ (any branch) | ✗ | ✓ (**any branch**) |
+| Edit own appointment | ✓ (any branch) | ✗ | ✓ (**any branch**) |
 | Edit any appointment | ✓ (audit: `admin override`) | ✗ | ✗ |
 | Delete own | ✓ | ✗ | ✓ |
 | Delete any | ✓ (audit: `admin override`) | ✗ | ✗ |
@@ -123,6 +123,8 @@ TZ="Asia/Shanghai"   # required for correct date display
 | Set blocked date (any branch) | ✓ | ✗ | ✗ |
 | Manage users + branches | ✓ | ✗ | ✗ |
 | View audit log | ✓ | ✗ | ✗ |
+
+> **Cross-branch booking for managers**: every account manager can book at every branch. The `User.branchId` field is kept on the record (still required at user creation for display/audit purposes) but does NOT restrict which branches a manager may book.
 
 ## Booking validation pipeline
 
