@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { MonthCalendar, todayYM, nextYM } from "@/components/MonthCalendar";
+import { BookingDialog } from "@/components/BookingDialog";
 import type { CalendarDay } from "@/app/api/calendar/[branchId]/[yearMonth]/route";
 
 export function CalendarPage({ branchId }: { branchId: string }) {
   const [ym, setYm] = useState(todayYM());
   const [pending, setPending] = useState<CalendarDay | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   function handleClick(d: CalendarDay) {
     setPending(d);
-    // Step 6 will replace this with a real BookingDialog.
-    alert(`点击了 ${d.date} (状态:${d.status})。预约表单在 Step 6 中实现。`);
   }
 
   const cur = todayYM();
@@ -40,12 +40,13 @@ export function CalendarPage({ branchId }: { branchId: string }) {
           </button>
         </div>
       </div>
-      <MonthCalendar branchId={branchId} yearMonth={ym} onCellClick={handleClick} />
-      {pending && (
-        <div className="rounded-md border bg-blue-50 p-3 text-xs text-blue-700">
-          已选 {pending.date} — 等 Step 6 接入预约对话框。
-        </div>
-      )}
+      <MonthCalendar key={reloadKey} branchId={branchId} yearMonth={ym} onCellClick={handleClick} />
+      <BookingDialog
+        branchId={branchId}
+        day={pending}
+        onClose={() => setPending(null)}
+        onSaved={() => setReloadKey((k) => k + 1)}
+      />
     </div>
   );
 }

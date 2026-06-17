@@ -1,5 +1,6 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { authOptions } from "@/lib/auth";
 import { SignOutButton } from "@/components/SignOutButton";
 
@@ -14,8 +15,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="flex items-center gap-6">
           <h1 className="text-lg font-semibold">网点预约系统 · 客户经理</h1>
           <nav className="flex gap-4 text-sm text-gray-600">
-            <span>日历预约 (Step 5+6)</span>
-            <span>我的预约 (Step 6)</span>
+            <Link href="/app" className="hover:underline">日历预约</Link>
+            <Link href="/app/my-appointments" className="hover:underline">我的预约</Link>
           </nav>
         </div>
         <div className="flex items-center gap-3 text-sm">
