@@ -114,7 +114,22 @@ async function seedUsers() {
     },
   });
 
-  console.log("  users: 3 upserted (admin/admin123, 10001/counter123, 20001/manager123)");
+  // A user with a leading-zero 6-digit ID, to demonstrate that leading zeros are preserved.
+  // (Column is String, not Int, so "012345" round-trips as "012345".)
+  const leadHash = await bcrypt.hash("lead1234", 10);
+  await prisma.user.upsert({
+    where: { employeeId: "012345" },
+    update: { passwordHash: leadHash, role: ROLE_ACCOUNT_MANAGER, branchId: branchA.id },
+    create: {
+      employeeId: "012345",
+      passwordHash: leadHash,
+      name: "李零(前导零示例)",
+      role: ROLE_ACCOUNT_MANAGER,
+      branchId: branchA.id,
+    },
+  });
+
+  console.log("  users: 4 upserted (admin/admin123, 10001/counter123, 20001/manager123, 012345/lead1234)");
 }
 
 async function main() {

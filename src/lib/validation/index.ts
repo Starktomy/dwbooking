@@ -9,7 +9,8 @@ export const branchCreate = z.object({
 export const branchUpdate = branchCreate.partial();
 
 export const userCreate = z.object({
-  employeeId: z.string().regex(/^\d{4,12}$/, "工号必须为 4–12 位数字"),
+  // 工号: exactly 6 digits, leading zeros preserved (column is String, not Int).
+  employeeId: z.string().regex(/^\d{6}$/, "工号必须为 6 位数字(可含前导零)"),
   name: z.string().min(1).max(40),
   password: z.string().min(8).max(72),
   role: z.enum(["ADMIN", "COUNTER", "ACCOUNT_MANAGER"]),
@@ -17,7 +18,7 @@ export const userCreate = z.object({
 });
 export const userUpdate = z
   .object({
-    employeeId: z.string().regex(/^\d{4,12}$/).optional(),
+    employeeId: z.string().regex(/^\d{6}$/).optional(),
     name: z.string().min(1).max(40).optional(),
     password: z.string().min(8).max(72).optional(),
     role: z.enum(["ADMIN", "COUNTER", "ACCOUNT_MANAGER"]).optional(),

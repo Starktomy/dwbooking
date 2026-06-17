@@ -37,8 +37,11 @@ Open <http://localhost:3000/login> and sign in as one of the seeded accounts bel
 | 管理员 (Admin) | `admin` | `admin123` | — |
 | 柜台 (Counter) | `10001` | `counter123` | 网点A |
 | 客户经理 (Account Manager) | `20001` | `manager123` | 网点A |
+| 客户经理 (Account Manager, 前导零示例) | `012345` | `lead1234` | 网点A |
 
 > **Change these before any real deployment.** They are seed defaults for local dev only.
+>
+> **工号 (employee ID) format**: exactly **6 digits**, leading zeros preserved. The `User.employeeId` column is `String` (not `Int`) so `012345` round-trips as `"012345"`.
 
 ## Tech stack
 
