@@ -17,12 +17,22 @@ import {
 
 const BUSINESS_TYPES = ["账户开立", "存款业务", "贷款业务", "理财业务", "其他"] as const;
 
-export async function GET() {
+export async function GET(req: Request) {
   const auth = await requireRoleApi(["ADMIN", "COUNTER", "ACCOUNT_MANAGER"]);
   if (!auth.ok) return auth.response;
-  // Step 6: only own. Step 7 extends COUNTER/ADMIN to see all.
+  const { searchParams } = new URL(req.url);
+  const branchIdFilter = searchParams.get("branchId");
+  // Step 7 matrix:
+  //   ACCOUNT_MANAGER → only own
+  //   COUNTER, ADMIN  → all (optionally filtered by branchId)
+  const where =
+    auth.user.role === "ACCOUNT_MANAGER"
+      ? { userId: auth.user.id }
+      : branchIdFilter
+        ? { branchId: branchIdFilter }
+        : {};
   const list = await prisma.appointment.findMany({
-    where: { userId: auth.user.id },
+    where,
     orderBy: [{ date: "asc" }, { slot: "asc" }],
     include: { branch: { select: { id: true, name: true } }, user: { select: { id: true, name: true, employeeId: true } } },
   });

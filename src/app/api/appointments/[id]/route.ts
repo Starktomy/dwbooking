@@ -29,7 +29,8 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 
   const existing = await prisma.appointment.findUnique({ where: { id: params.id } });
   if (!existing) return NextResponse.json({ code: "NOT_FOUND" }, { status: 404 });
-  if (existing.userId !== auth.user.id) {
+  // Step 7: ADMIN can edit any appointment; ACCOUNT_MANAGER only own.
+  if (auth.user.role !== "ADMIN" && existing.userId !== auth.user.id) {
     return NextResponse.json({ code: "FORBIDDEN", message: "只能修改自己的预约" }, { status: 403 });
   }
 
@@ -74,6 +75,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
         slot: appt.slot,
         businessType: appt.businessType,
         companyName: appt.companyName,
+        override: auth.user.role === "ADMIN" && appt.userId !== auth.user.id ? "admin override" : undefined,
       },
     });
     return NextResponse.json(appt);
@@ -90,7 +92,7 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
   if (!auth.ok) return auth.response;
   const existing = await prisma.appointment.findUnique({ where: { id: params.id } });
   if (!existing) return NextResponse.json({ code: "NOT_FOUND" }, { status: 404 });
-  if (existing.userId !== auth.user.id) {
+  if (auth.user.role !== "ADMIN" && existing.userId !== auth.user.id) {
     return NextResponse.json({ code: "FORBIDDEN", message: "只能取消自己的预约" }, { status: 403 });
   }
   await prisma.appointment.delete({ where: { id: params.id } });
@@ -99,7 +101,11 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
     action: "DELETE_APPOINTMENT",
     entity: "Appointment",
     entityId: params.id,
-    payload: { date: existing.date.toISOString().slice(0, 10), slot: existing.slot },
+    payload: {
+      date: existing.date.toISOString().slice(0, 10),
+      slot: existing.slot,
+      override: auth.user.role === "ADMIN" && existing.userId !== auth.user.id ? "admin override" : undefined,
+    },
   });
   return NextResponse.json({ ok: true });
 }
