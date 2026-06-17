@@ -1,8 +1,27 @@
-export default function AppHome() {
+import { prisma } from "@/lib/db";
+import { requireRole } from "@/lib/require-role";
+import { BranchTabs } from "@/components/BranchTabs";
+import { CalendarPage } from "./CalendarPage";
+
+export default async function AppHome({ searchParams }: { searchParams: { branch?: string } }) {
+  const user = await requireRole(["ACCOUNT_MANAGER", "ADMIN"]);
+  // For ACCOUNT_MANAGER: only their own branch. For ADMIN: all branches.
+  const branches = user.role === "ADMIN"
+    ? await prisma.branch.findMany({ orderBy: { name: "asc" } })
+    : user.branchId
+      ? await prisma.branch.findMany({ where: { id: user.branchId } })
+      : [];
+
+  const activeId = searchParams.branch ?? user.branchId ?? branches[0]?.id ?? "";
   return (
-    <div className="p-6">
-      <h2 className="text-xl font-semibold">欢迎,客户经理</h2>
-      <p className="mt-2 text-sm text-gray-500">Step 2 占位 — 日历 + 预约功能在 Step 5-6 实现。</p>
+    <div>
+      <BranchTabs branches={branches.map((b) => ({ id: b.id, name: b.name }))} activeId={activeId} />
+      <div className="p-6">
+        <h2 className="text-lg font-semibold">预约日历</h2>
+        <p className="mt-1 text-sm text-gray-500">点击绿色圆点对应的日期进行预约。周末、节假日、不可预约日为灰色。</p>
+        {branches.length > 0 && activeId && <CalendarPage branchId={activeId} />}
+        {branches.length === 0 && <p className="mt-4 text-sm text-gray-500">您尚未关联网点,请联系管理员。</p>}
+      </div>
     </div>
   );
 }
