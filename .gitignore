@@ -1,0 +1,33 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# env
+.env*.local
+.env
+
+# database
+prisma/dev.db
+prisma/dev.db-journal
+prisma/migrations/dev.db
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# misc
+.DS_Store
+*.pem
+.vercel
+.turbo
+
+# test artifacts
+playwright-report/
+test-results/
+
+# next
+next-env.d.ts

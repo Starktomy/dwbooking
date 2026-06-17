@@ -1,0 +1,94 @@
+// Prisma schema for the multi-branch appointment system.
+// All `date` columns store UTC midnight of the local calendar day (TZ=Asia/Shanghai by default).
+// See /root/dw/plans/appointment-system.md for the spec.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// NOTE: SQLite does not support Prisma `enum`. We model `role` as a `String`
+// constrained in TypeScript by the `Role` union in `src/lib/roles.ts`.
+// Valid values: "ADMIN" | "COUNTER" | "ACCOUNT_MANAGER"
+
+model User {
+  id           String   @id @default(cuid())
+  employeeId   String   @unique // 工号
+  passwordHash String
+  name         String
+  role         String // see note above
+  branchId     String? // null for ADMIN; required for COUNTER and ACCOUNT_MANAGER (enforced in API)
+  branch       Branch?  @relation(fields: [branchId], references: [id])
+  appointments Appointment[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([branchId])
+}
+
+model Branch {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  address      String?
+  users        User[]
+  appointments Appointment[]
+  blockedDates BlockedDate[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Appointment {
+  id           String   @id @default(cuid())
+  branchId     String
+  branch       Branch   @relation(fields: [branchId], references: [id])
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  date         DateTime // UTC midnight of the local day
+  slot         String // "AM" | "PM"
+  businessType String
+  companyName  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // DB-level guard against double-booking the same (branch, date, slot).
+  @@unique([branchId, date, slot])
+  @@index([branchId, date])
+  @@index([userId])
+}
+
+model Holiday {
+  id   String   @id @default(cuid())
+  date DateTime @unique // UTC midnight of the local holiday
+  name String
+}
+
+model BlockedDate {
+  id        String   @id @default(cuid())
+  branchId  String
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  date      DateTime
+  reason    String
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@unique([branchId, date])
+  @@index([branchId, date])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String // "CREATE_APPOINTMENT" | "UPDATE_USER" | ...
+  entity    String // "Appointment" | "User" | "Branch" | "BlockedDate"
+  entityId  String
+  payload   String // JSON snapshot
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
